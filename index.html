@@ -121,7 +121,7 @@ details{border:1px solid var(--line);border-radius:10px;padding:12px;margin:9px 
  </div>
 </section>
 <section id="formulaPractice" class="tabview hidden">
- <div class="panel"><h2>互動式公式計算練習</h2><p class="muted">依公式目錄建立計算與條件判斷練習。輸入題目數值後，系統計算標準答案；再輸入你的答案，系統會自動批改並顯示計算步驟。</p><div id="formulaPracticeApp"></div></div>
+ <div class="panel"><h2>術科公式互動教學與測驗</h2><p class="muted">系統隨機出題、變換數值、學生作答、自動批改、個人成績統計及錯題分析。原有公式單題計算器保留於公式應用說明分頁。</p><div id="formulaPracticeApp"></div></div>
 </section>
 <section id="dashboard" class="tabview hidden">
  <div class="panel"><h2>個人學習儀表板</h2><div id="dashboardSummary" class="learning-grid"></div><h3>各科目答題正確率</h3><div id="subjectAccuracy"></div><h3 style="margin-top:18px">近期學習表現</h3><div id="recentPerformance"></div></div>
@@ -704,6 +704,118 @@ function renderCalculator(){const root=$("formulaPracticeApp");if(!root)return;
  $("calcGrade").onclick=()=>{let correct=0;const detail=result.values.map((x,i)=>{const el=$("calcAnswer_"+i),raw=el.value;let ok=false;if(typeof x==="string"){ok=raw===x;}else if(raw.trim()!==""){const n=Number(raw),target=Number(Number(x).toFixed(prec)),tol=(0.5*Math.pow(10,-prec))+1e-12;ok=Number.isFinite(n)&&Math.abs(n-target)<=tol;}if(ok)correct++;return '<p>'+(ok?'<span style="color:var(--green)">答對</span>':'<span style="color:var(--red)">答錯</span>')+'｜'+labels[i]+'：標準答案 <b>'+fmt(x)+'</b></p>';}).join("");const total=result.values.length;const pct=Math.round(correct/total*100);$("calcGradeResult").innerHTML='<div class="note" style="margin-top:12px"><b>批改結果：'+correct+'/'+total+'（'+pct+'分）</b>'+detail+'</div>';try{const key="oshsFormulaPracticeHistory";const hist=JSON.parse(localStorage.getItem(key)||"[]");hist.push({at:new Date().toISOString(),formula:sp.id,name:formulaCatalog.find(x=>x.id===sp.id).name,correct,total,score:pct});localStorage.setItem(key,JSON.stringify(hist.slice(-500)));}catch(e){};};
  }catch(err){$("calcResult").innerHTML='<p style="color:var(--red);margin-top:12px">'+String(err.message||err)+'</p>';}};}
 
+
+function ftRand(a,b,d=2){return Number((a+Math.random()*(b-a)).toFixed(d));}
+function ftInt(a,b){return Math.floor(a+Math.random()*(b-a+1));}
+function ftInputs(sp){
+ const id=sp.id,v={};
+ sp.inputs.forEach(a=>{const k=a[0],t=a[3],opts=a[4];
+  if(t==="select")v[k]=opts.split(",")[ftInt(0,opts.split(",").length-1)];
+  else if(t==="pairs")v[k]=id==="F14"?"2/4;1/8":id==="F27"?"20/2;30/3":id==="F28"?"10/20;5/10":id==="F52"?"30/3;30/2.1;40/1.6":"30/12.4;30/10.1;40/8.4";
+  else v[k]=ftRand(2,20);
+ });
+ const set=(k,x)=>{if(k in v)v[k]=x;};
+ switch(id){
+ case "F01":case "F02":case "F06":set("h",ftInt(20000,80000));break;
+ case "F03":set("fr",ftRand(1,50));set("sr",ftInt(100,5000));break;
+ case "F07":set("p",ftInt(10,80));set("d",ftInt(20,26));set("h",8);set("ot",ftInt(0,80));set("lv",ftInt(0,30));break;
+ case "F08":set("w",ftRand(45,90));set("h",ftRand(1.5,1.9));break;
+ case "F09":set("m1",ftInt(40,130));set("m26",ftInt(40,110));break;
+ case "F10":set("t",ftRand(20,38));set("g",ftRand(20,38));break;
+ case "F11":set("w",ftRand(20,38));set("g",ftRand(20,38));set("d",ftRand(20,38));break;
+ case "F12":set("a",ftRand(20,38));set("b",ftRand(20,38));set("c",ftRand(20,38));break;
+ case "F13":set("l",ftRand(85,100));break;
+ case "F15":case "F16":set("d",ftRand(20,200));set("t",ftRand(4,8));break;
+ case "F17":set("w",ftRand(1,1000));set("w0",ftRand(.1,10));break;
+ case "F18":set("r",ftRand(1,20));break;
+ case "F19":set("c",ftRand(10,500));set("v",ftInt(100,1000));break;
+ case "F20":set("v",ftRand(3,15));break;
+ case "F21":case "F22":set("m",ftRand(20,150));break;
+ case "F23":case "F24":set("v",ftRand(.2,3));set("t",ftInt(10,120));break;
+ case "F25":set("w",ftRand(1,30));set("v",ftRand(.2,2));break;
+ case "F26":set("v",ftRand(1,20));set("p1",ftRand(1,3));set("p2",ftRand(1,3));set("t1",ftInt(10,35));set("t2",ftInt(10,40));break;
+ case "F29":set("p",ftRand(.2,1500));break;
+ case "F30":set("c",ftRand(1,100));set("p",ftRand(10,150));break;
+ case "F31":set("h",ftRand(9,12));set("p",ftRand(10,100));break;
+ case "F32":set("l",ftRand(3,20));set("w",ftRand(3,15));set("h",ftRand(2.5,5));break;
+ case "F33":set("n",ftInt(5,80));set("q",ftRand(.1,.3));break;
+ case "F34":set("q",ftRand(2,20));set("v",ftRand(50,500));break;
+ case "F35":set("c",ftRand(100,800));set("n",ftRand(.1,.8));set("t",ftRand(1,8));break;
+ case "F36":set("g",ftRand(.1,2));set("c0",ftInt(300,500));set("cs",ftInt(900,1600));break;
+ case "F37":set("w",ftRand(1,20));set("c",ftRand(10,100));set("m",ftRand(30,150));break;
+ case "F38":set("w",ftRand(1,20));set("k",ftRand(1,5));set("l",ftRand(1,8));set("m",ftRand(30,150));break;
+ case "F39":set("a",ftRand(.01,.5));set("v",ftRand(.1,2));break;
+ case "F40":set("n",ftInt(2,8));set("r",ftInt(30,120));break;
+ case "F41":set("tl",ftInt(100,500));set("ts",ftInt(100,800));break;
+ case "F42":set("d",ftInt(200,450));break;
+ case "F43":set("l",ftRand(5,50));set("w",ftRand(.1,3));break;
+ case "F44":set("l",ftInt(50,300));break;
+ case "F45":set("d",ftRand(.01,.5));break;
+ case "F46":set("b",ftRand(100,1000));set("m",ftRand(10,100));break;
+ case "F47":set("b",ftRand(0,15));set("d",ftRand(0,12));break;
+ case "F48":set("e",ftRand(0,8));set("d",ftRand(0,15));break;
+ case "F49":set("l",ftRand(1,8));set("u",ftRand(12,40));break;
+ case "F50":set("m",ftInt(1,10));set("n",ftInt(2,20));break;
+ case "F51":set("c",ftRand(1,15));break;
+ case "F54":set("p",Math.random()<.5?1:ftRand(.7,1.5));set("t",Math.random()<.5?15:ftInt(10,25));break;
+ case "F55":set("p",ftRand(.5,2));break;
+ case "F56":set("i",ftInt(100,500));set("a",ftInt(0,60));set("d",ftRand(1,5));break;
+ }
+ return v;
+}
+function ftRead(key){try{return JSON.parse(localStorage.getItem(key)||"[]");}catch(e){return [];}}
+function ftSave(key,arr){try{localStorage.setItem(key,JSON.stringify(arr.slice(-2000)));}catch(e){}}
+function ftMake(sp){for(let i=0;i<20;i++){try{const inputs=ftInputs(sp),result=sp.run(inputs);if(result&&result.values&&result.values.length&&result.values.every(x=>typeof x==="string"||Number.isFinite(x)))return {id:sp.id,inputs:inputs,result:result,precision:sp.precision??2};}catch(e){}}throw new Error(sp.id+" 無法產生有效題目");}
+function ftOptions(answer){const a=[String(answer),"符合標準","不符合標準","符合來源定義條件","不符合來源定義條件","達報廢條件，不得使用","未達本題列示報廢條件","符合（≤10 m/min）","不符合（超過10 m/min）","符合（≥300 mm）","不符合（未達300 mm）"];return [String(answer),...([...new Set(a)].filter(x=>x!==String(answer)).sort(()=>Math.random()-.5).slice(0,3))].sort(()=>Math.random()-.5);}
+function renderFormulaTeaching(){
+ const root=$("formulaPracticeApp");if(!root)return;
+ root.innerHTML="<div class='exam-instruction'>每次出題都會重新抽選公式並隨機變更數值；每回合公式不重複。學生完成作答後交卷，系統自動批改、呈現計算步驟，並累積個人成績與錯題統計。</div><div class='learning-grid' id='ftSummary'></div><div class='row'><div class='field'><label>每回合題數</label><select id='ftCount'><option value='5'>5 題</option><option value='10' selected>10 題</option><option value='20'>20 題</option><option value='56'>56 題完整挑戰</option></select></div><div class='field'><label>公式分類</label><select id='ftCategory'><option value=''>全部分類</option>"+[...new Set(formulaCatalog.map(x=>x.category))].map(c=>"<option>"+escapeHTML(c)+"</option>").join("")+"</select></div></div><div class='actions'><button class='primary' id='ftStart'>系統隨機出題</button></div><div id='ftExamArea'></div><div class='panel'><h3>個人成績統計</h3><div id='ftSessions'></div></div><div class='panel'><h3>錯題分析與弱點公式</h3><div id='ftWrong'></div></div>";
+ function stats(){
+  const ss=ftRead("oshsFormulaTeachingSessions"),aa=ftRead("oshsFormulaTeachingAttempts"),n=aa.length,c=aa.filter(x=>x.correct).length;
+  $("ftSummary").innerHTML=[["練習場次",ss.length],["累計答題",n],["整體正確率",n?Math.round(c/n*100)+"%":"0%"],["錯題累計",n-c]].map(x=>"<div class='learning-card'><span class='muted'>"+x[0]+"</span><strong>"+x[1]+"</strong></div>").join("");
+  $("ftSessions").innerHTML=ss.length?ss.slice().reverse().slice(0,20).map((x,i)=>"<div class='history-row'><span><b>第 "+(ss.length-i)+" 回合｜"+x.count+" 題</b><br><span class='small muted'>"+new Date(x.at).toLocaleString("zh-TW")+"</span></span><b>"+x.correct+"/"+x.count+"（"+x.score+"%）</b></div>").join(""):"<p class='muted'>完成練習後顯示歷次成績。</p>";
+  const map={};aa.forEach(x=>{const z=map[x.formula]||(map[x.formula]={name:x.name,total:0,wrong:0});z.total++;if(!x.correct)z.wrong++;});
+  const rank=Object.entries(map).filter(x=>x[1].wrong).sort((a,b)=>b[1].wrong-a[1].wrong);
+  $("ftWrong").innerHTML=rank.length?rank.slice(0,15).map(([id,x])=>"<div style='margin:12px 0'><div class='row' style='justify-content:space-between'><b>"+id+"｜"+escapeHTML(x.name)+"</b><span>"+x.wrong+"/"+x.total+" 次錯誤（"+Math.round(x.wrong/x.total*100)+"%）</span></div><div class='progress-track'><span style='width:"+Math.round(x.wrong/x.total*100)+"%'></span></div></div>").join(""):"<p class='muted'>目前沒有錯題紀錄。</p>";
+ }
+ function start(){
+  const cat=$("ftCategory").value,count=Number($("ftCount").value),pool=formulaPracticeSpecs.filter(sp=>{const m=formulaCatalog.find(x=>x.id===sp.id);return !cat||(m&&m.category===cat);});
+  if(!pool.length)return;
+  const picked=pool.slice().sort(()=>Math.random()-.5).slice(0,Math.min(count,pool.length));
+  let qs;try{qs=picked.map(ftMake);}catch(e){$("ftExamArea").innerHTML="<p class='wrong'>"+escapeHTML(e.message)+"</p>";return;}
+  const sid="FT-"+Date.now()+"-"+ftInt(10000,99999);
+  $("ftExamArea").innerHTML="<div class='panel'><div class='row' style='justify-content:space-between'><h3>本回合隨機試題</h3><span class='pill'>"+qs.length+" 題</span></div><div id='ftQList'></div><div class='actions'><button class='primary' id='ftSubmit'>交卷並批改</button></div><div id='ftFinal'></div></div>";
+  $("ftQList").innerHTML=qs.map((q,i)=>{
+   const sp=getFormulaSpec(q.id),meta=formulaCatalog.find(x=>x.id===q.id);
+   const given=sp.inputs.map(a=>"<div class='history-row'><span>"+escapeHTML(a[1])+"</span><b>"+escapeHTML(String(q.inputs[a[0]]))+(a[2]?" "+escapeHTML(a[2]):"")+"</b></div>").join("");
+   const fields=q.result.values.map((x,j)=>{const label=sp.outputs[j]||"答案"+(j+1);return "<div class='field'><label>"+escapeHTML(label)+"</label>"+(typeof x==="string"?"<select id='ft_"+i+"_"+j+"'><option value=''>請選擇</option>"+ftOptions(x).map(o=>"<option value='"+escapeHTML(o)+"'>"+escapeHTML(o)+"</option>").join("")+"</select>":"<input type='number' step='any' id='ft_"+i+"_"+j+"' placeholder='輸入數值'>")+"</div>";}).join("");
+   return "<article class='question-card'><div class='qhead'><span>第 "+(i+1)+" 題｜"+q.id+"｜"+escapeHTML(meta?meta.category:"")+"</span><span class='pill'>"+escapeHTML(meta?meta.name:q.id)+"</span></div><p class='qtext'>依據下列條件，計算或判斷："+escapeHTML(sp.outputs.join("、"))+"</p><div class='formula-detail'><b>已知條件</b>"+given+"</div><div class='row' style='align-items:flex-end'>"+fields+"</div><div id='ftFeedback_"+i+"'></div></article>";
+  }).join("");
+  $("ftSubmit").onclick=()=>{
+   if($("ftSubmit").disabled)return;
+   let correctN=0;const records=[];
+   qs.forEach((q,i)=>{
+    const sp=getFormulaSpec(q.id),meta=formulaCatalog.find(x=>x.id===q.id),details=[];let part=0;
+    q.result.values.forEach((target,j)=>{
+     const raw=$("ft_"+i+"_"+j).value;let ok=false;
+     if(typeof target==="string")ok=raw===target;
+     else if(raw.trim()!==""){const n=Number(raw),rounded=Number(Number(target).toFixed(q.precision)),tol=.5*Math.pow(10,-q.precision)+1e-12;ok=Number.isFinite(n)&&Math.abs(n-rounded)<=tol;}
+     if(ok)part++;
+     details.push({label:sp.outputs[j],student:raw||"未作答",answer:typeof target==="string"?target:Number(target).toFixed(q.precision),correct:ok});
+    });
+    const ok=part===q.result.values.length;if(ok)correctN++;
+    records.push({at:new Date().toISOString(),session:sid,formula:q.id,name:meta?meta.name:q.id,correct:ok,inputs:q.inputs,detail:details,steps:q.result.steps});
+    $("ftFeedback_"+i).innerHTML="<div class='feedback "+(ok?"correct":"wrong")+"'><b>"+(ok?"答對":"答錯")+"</b>"+details.map(x=>"<p>"+escapeHTML(x.label)+"：作答「"+escapeHTML(x.student)+"」；標準答案「"+escapeHTML(x.answer)+"」</p>").join("")+"<p><b>計算步驟：</b>"+escapeHTML(q.result.steps)+"</p></div>";
+   });
+   const score=Math.round(correctN/qs.length*100);ftSave("oshsFormulaTeachingAttempts",ftRead("oshsFormulaTeachingAttempts").concat(records));
+   const ss=ftRead("oshsFormulaTeachingSessions");ss.push({id:sid,at:new Date().toISOString(),count:qs.length,correct:correctN,score:score,category:cat||"全部公式"});ftSave("oshsFormulaTeachingSessions",ss);
+   $("ftFinal").innerHTML="<div class='feedback "+(score>=60?"correct":"wrong")+"'><div class='result'>本回合："+score+" 分</div><p>答對 "+correctN+"／"+qs.length+" 題；正確率 "+score+"%。</p><p>錯題："+(records.filter(x=>!x.correct).map(x=>x.formula).join("、")||"無")+"</p></div>";
+   $("ftSubmit").disabled=true;stats();
+  };
+ }
+ $("ftStart").onclick=start;stats();
+}
+
 function renderFormulas(){
  const cats=[...new Set(formulaCatalog.map(x=>x.category))];
  $("formulaList").innerHTML=`<div class="row" style="gap:8px;flex-wrap:wrap;margin:12px 0"><input id="formulaSearch" placeholder="搜尋公式名稱、符號或用途…" style="flex:1;min-width:200px"><select id="formulaCategory"><option value="">全部單元</option>${cats.map(c=>`<option>${escapeHTML(c)}</option>`).join("")}</select><span class="small muted">共 ${formulaCatalog.length} 項</span></div><div id="formulaCards"></div>`;
@@ -741,7 +853,7 @@ function importLearning(file){
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
  document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));b.classList.add("active");
  document.querySelectorAll(".tabview").forEach(x=>x.classList.add("hidden"));$(b.dataset.tab).classList.remove("hidden");
- if(b.dataset.tab==="wrong")renderWrong();if(b.dataset.tab==="bank")renderBank();if(b.dataset.tab==="formulas")renderFormulas();if(b.dataset.tab==="formulaPractice")renderCalculator();if(b.dataset.tab==="dashboard")renderDashboard();if(b.dataset.tab==="history")renderHistory();if(b.dataset.tab==="teacher")renderTeacherDashboard();
+ if(b.dataset.tab==="wrong")renderWrong();if(b.dataset.tab==="bank")renderBank();if(b.dataset.tab==="formulas")renderFormulas();if(b.dataset.tab==="formulaPractice")renderFormulaTeaching();if(b.dataset.tab==="dashboard")renderDashboard();if(b.dataset.tab==="history")renderHistory();if(b.dataset.tab==="teacher")renderTeacherDashboard();
 });
 $("startPractice").onclick=startPractice;$("startMock").onclick=startMock;
 $("startPracticalMock").onclick=startPracticalMock;
