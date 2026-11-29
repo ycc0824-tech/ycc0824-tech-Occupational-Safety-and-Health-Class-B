@@ -823,7 +823,9 @@ function evaluateEngineeringExpression(source,degreeMode){
    if(name==="sin")return Math.sin(degreeMode?v*Math.PI/180:v);
    if(name==="cos")return Math.cos(degreeMode?v*Math.PI/180:v);
    if(name==="tan")return Math.tan(degreeMode?v*Math.PI/180:v);
-   if(name==="asin")return degreeMode?Math.asin(v)*180/Math.PI:Math.asin(v);\n   if(name==="acos")return degreeMode?Math.acos(v)*180/Math.PI:Math.acos(v);\n   if(name==="atan")return degreeMode?Math.atan(v)*180/Math.PI:Math.atan(v);
+   if(name==="asin")return degreeMode?Math.asin(v)*180/Math.PI:Math.asin(v);
+   if(name==="acos")return degreeMode?Math.acos(v)*180/Math.PI:Math.acos(v);
+   if(name==="atan")return degreeMode?Math.atan(v)*180/Math.PI:Math.atan(v);
    if(name==="log")return Math.log10(v);
    if(name==="ln")return Math.log(v);
    if(name==="abs")return Math.abs(v);
