@@ -772,7 +772,7 @@ function ftMake(sp){for(let i=0;i<20;i++){try{const inputs=ftInputs(sp),result=s
 function ftOptions(answer){const a=[String(answer),"符合標準","不符合標準","符合來源定義條件","不符合來源定義條件","達報廢條件，不得使用","未達本題列示報廢條件","符合（≤10 m/min）","不符合（超過10 m/min）","符合（≥300 mm）","不符合（未達300 mm）"];return [String(answer),...([...new Set(a)].filter(x=>x!==String(answer)).sort(()=>Math.random()-.5).slice(0,3))].sort(()=>Math.random()-.5);}
 function renderFormulaTeaching(){
  const root=$("formulaPracticeApp");if(!root)return;
- root.innerHTML="<div class='exam-instruction'>每次出題都會重新抽選公式並隨機變更數值；每回合公式不重複。學生完成作答後交卷，系統自動批改、呈現計算步驟，並累積個人成績與錯題統計。</div><div class='learning-grid' id='ftSummary'></div><div class='row'><div class='field'><label>每回合題數</label><select id='ftCount'><option value='5'>5 題</option><option value='10' selected>10 題</option><option value='20'>20 題</option><option value='56'>56 題完整挑戰</option></select></div><div class='field'><label>公式分類</label><select id='ftCategory'><option value=''>全部分類</option>"+[...new Set(formulaCatalog.map(x=>x.category))].map(c=>"<option>"+escapeHTML(c)+"</option>").join("")+"</select></div></div><div class='actions'><button class='primary' id='ftStart'>系統隨機出題</button><button id='ftCalculator'>單題公式計算</button></div><div id='ftExamArea'></div><div class='panel'><h3>個人成績統計</h3><div id='ftSessions'></div></div><div class='panel'><h3>錯題分析與弱點公式</h3><div id='ftWrong'></div></div>";
+ root.innerHTML="<div class='exam-instruction'>每次出題都會重新抽選公式並隨機變更數值；每回合公式不重複。學生完成作答後交卷，系統自動批改、呈現計算步驟，並累積個人成績與錯題統計。</div><div class='learning-grid' id='ftSummary'></div><div class='row'><div class='field'><label>每回合題數</label><select id='ftCount'><option value='5'>5 題</option><option value='10' selected>10 題</option><option value='20'>20 題</option><option value='56'>56 題完整挑戰</option></select></div><div class='field'><label>公式分類</label><select id='ftCategory'><option value=''>全部分類</option>"+[...new Set(formulaCatalog.map(x=>x.category))].map(c=>"<option>"+escapeHTML(c)+"</option>").join("")+"</select></div></div><div class='actions'><button class='primary' id='ftStart'>開始練習</button><button id='ftCalcToggle'>開啟工程計算機</button></div><div id='ftCalculatorPanel' class='panel hidden'><h3>工程計算機</h3><p class='small muted'>支援四則運算、次方、括號、平方根、三角函數、常用對數、自然對數及 π、e；三角函數預設角度。</p><input id='ftCalcDisplay' placeholder='例如：sqrt(25)+sin(30) 或 3.5*1200/450'><div id='ftCalcKeys' class='actions'></div><div class='actions'><button id='ftCalcDeg' class='primary'>角度 DEG</button><button id='ftCalcClear'>清除</button><button id='ftCalcDelete'>退格</button><button id='ftCalcEquals' class='primary'>計算</button></div><div id='ftCalcResult' class='note'></div></div><div id='ftExamArea'></div><div class='panel'><h3>個人成績統計</h3><div id='ftSessions'></div></div><div class='panel'><h3>錯題分析與弱點公式</h3><div id='ftWrong'></div></div>";
  function stats(){
   const ss=ftRead("oshsFormulaTeachingSessions"),aa=ftRead("oshsFormulaTeachingAttempts"),n=aa.length,c=aa.filter(x=>x.correct).length;
   $("ftSummary").innerHTML=[["練習場次",ss.length],["累計答題",n],["整體正確率",n?Math.round(c/n*100)+"%":"0%"],["錯題累計",n-c]].map(x=>"<div class='learning-card'><span class='muted'>"+x[0]+"</span><strong>"+x[1]+"</strong></div>").join("");
@@ -816,7 +816,7 @@ function renderFormulaTeaching(){
    $("ftSubmit").disabled=true;stats();
   };
  }
- $("ftStart").onclick=start;$("ftCalculator").onclick=renderCalculator;stats();
+ $("ftStart").onclick=start;$("ftCalcToggle").onclick=()=>{$("ftCalculatorPanel").classList.toggle("hidden");};initFormulaEngineeringCalculator();stats();
 }
 
 function renderFormulas(){
