@@ -965,23 +965,29 @@ function renderFormulaTeaching(){
    const sp=getFormulaSpec(q.id),meta=formulaCatalog.find(x=>x.id===q.id);
    const given=sp.inputs.map(a=>"<div class='history-row'><span>"+escapeHTML(a[1])+"</span><b>"+escapeHTML(String(q.inputs[a[0]]))+(a[2]?" "+escapeHTML(a[2]):"")+"</b></div>").join("");
    const fields=q.result.values.map((x,j)=>{const label=sp.outputs[j]||"答案"+(j+1);return "<div class='field'><label>"+escapeHTML(label)+"</label>"+(typeof x==="string"?"<select id='ft_"+i+"_"+j+"'><option value=''>請選擇</option>"+ftOptions(x).map(o=>"<option value='"+escapeHTML(o)+"'>"+escapeHTML(o)+"</option>").join("")+"</select>":"<input type='number' step='any' id='ft_"+i+"_"+j+"' placeholder='輸入數值'>")+"</div>";}).join("");
-   return "<article class='question-card'><div class='qhead'><span>第 "+(i+1)+" 題｜"+q.id+"｜"+escapeHTML(meta?meta.category:"")+"</span><span class='pill'>"+escapeHTML(meta?meta.name:q.id)+"</span></div><div class='formula-detail'><b>本題使用公式：</b>"+escapeHTML(meta?meta.formula:"")+"</div><p class='qtext'>依據下列條件，計算或判斷："+escapeHTML(sp.outputs.join("、"))+"</p><div class='formula-detail'><b>已知條件</b>"+given+"</div><div class='row' style='align-items:flex-end'>"+fields+"</div><div id='ftFeedback_"+i+"'></div></article>";
+   return "<article class='question-card'><div class='qhead'><span>第 "+(i+1)+" 題｜"+q.id+"｜"+escapeHTML(meta?meta.category:"")+"</span><span class='pill'>"+escapeHTML(meta?meta.name:q.id)+"</span></div><div class='formula-detail'><b>本題使用公式：</b>"+escapeHTML(meta?meta.formula:"")+"</div><p class='qtext'>依據下列條件，計算或判斷："+escapeHTML(sp.outputs.join("、"))+"</p><div class='formula-detail'><b>已知條件</b>"+given+"</div><div class='row' style='align-items:flex-end'>"+fields+"</div><div class='actions'><button type='button' class='secondary' id='ftCheck_"+i+"'>檢查答案／查看解答</button></div><div id='ftFeedback_"+i+"'></div></article>";
   }).join("");
+  function checkOne(i){
+   const q=qs[i],sp=getFormulaSpec(q.id),details=[];let part=0;
+   q.result.values.forEach((target,j)=>{
+    const el=$("ft_"+i+"_"+j),raw=el?String(el.value||""):"";let ok=false;
+    if(typeof target==="string")ok=raw===target;
+    else if(raw.trim()!==""){const n=Number(raw),rounded=Number(Number(target).toFixed(q.precision)),tol=.5*Math.pow(10,-q.precision)+1e-12;ok=Number.isFinite(n)&&Math.abs(n-rounded)<=tol;}
+    if(ok)part++;
+    details.push({label:sp.outputs[j],student:raw||"未作答",answer:typeof target==="string"?target:Number(target).toFixed(q.precision),correct:ok});
+   });
+   const ok=part===q.result.values.length;
+   $("ftFeedback_"+i).innerHTML="<div class='feedback "+(ok?"correct":"wrong")+"'><b>"+(ok?"答對！":"答錯，請參考解答")+"</b>"+details.map(x=>"<p>"+escapeHTML(x.label)+"：你的答案「"+escapeHTML(x.student)+"」；標準答案「"+escapeHTML(x.answer)+"」"+(x.correct?" ✓":" ✗")+"</p>").join("")+"<p><b>計算步驟：</b>"+escapeHTML(q.result.steps)+"</p></div>";
+   return {ok,details};
+  }
+  qs.forEach((q,i)=>{$("ftCheck_"+i).onclick=()=>checkOne(i);});
   $("ftSubmit").onclick=()=>{
    if($("ftSubmit").disabled)return;
    let correctN=0;const records=[];
    qs.forEach((q,i)=>{
-    const sp=getFormulaSpec(q.id),meta=formulaCatalog.find(x=>x.id===q.id),details=[];let part=0;
-    q.result.values.forEach((target,j)=>{
-     const raw=$("ft_"+i+"_"+j).value;let ok=false;
-     if(typeof target==="string")ok=raw===target;
-     else if(raw.trim()!==""){const n=Number(raw),rounded=Number(Number(target).toFixed(q.precision)),tol=.5*Math.pow(10,-q.precision)+1e-12;ok=Number.isFinite(n)&&Math.abs(n-rounded)<=tol;}
-     if(ok)part++;
-     details.push({label:sp.outputs[j],student:raw||"未作答",answer:typeof target==="string"?target:Number(target).toFixed(q.precision),correct:ok});
-    });
-    const ok=part===q.result.values.length;if(ok)correctN++;
+    const sp=getFormulaSpec(q.id),meta=formulaCatalog.find(x=>x.id===q.id),checked=checkOne(i),details=checked.details,ok=checked.ok;
+    if(ok)correctN++;
     records.push({at:new Date().toISOString(),session:sid,formula:q.id,name:meta?meta.name:q.id,correct:ok,inputs:q.inputs,detail:details,steps:q.result.steps});
-    $("ftFeedback_"+i).innerHTML="<div class='feedback "+(ok?"correct":"wrong")+"'><b>"+(ok?"答對":"答錯")+"</b>"+details.map(x=>"<p>"+escapeHTML(x.label)+"：作答「"+escapeHTML(x.student)+"」；標準答案「"+escapeHTML(x.answer)+"」</p>").join("")+"<p><b>計算步驟：</b>"+escapeHTML(q.result.steps)+"</p></div>";
    });
    const score=Math.round(correctN/qs.length*100);ftSave("oshsFormulaTeachingAttempts",ftRead("oshsFormulaTeachingAttempts").concat(records));
    const ss=ftRead("oshsFormulaTeachingSessions");ss.push({id:sid,at:new Date().toISOString(),count:qs.length,correct:correctN,score:score,category:cat||"全部公式"});ftSave("oshsFormulaTeachingSessions",ss);if(typeof queueCloudSave==="function")queueCloudSave();
