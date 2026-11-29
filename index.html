@@ -121,7 +121,7 @@ details{border:1px solid var(--line);border-radius:10px;padding:12px;margin:9px 
  </div>
 </section>
 <section id="formulaPractice" class="tabview hidden">
- <div class="panel"><h2>術科公式互動教學與測驗</h2><p class="muted">系統隨機出題、變換數值、學生作答、自動批改、個人成績統計及錯題分析。原有公式單題計算器保留於公式應用說明分頁。</p><div id="formulaPracticeApp"></div></div>
+ <div class="panel"><h2>術科公式互動教學與測驗</h2><p class="muted">系統隨機出題、變換數值、學生作答、自動批改、個人成績統計及錯題分析。可在本模組切換「單題公式計算」與「系統隨機測驗」。</p><div id="formulaPracticeApp"></div></div>
 </section>
 <section id="dashboard" class="tabview hidden">
  <div class="panel"><h2>個人學習儀表板</h2><div id="dashboardSummary" class="learning-grid"></div><h3>各科目答題正確率</h3><div id="subjectAccuracy"></div><h3 style="margin-top:18px">近期學習表現</h3><div id="recentPerformance"></div></div>
@@ -694,6 +694,7 @@ function getFormulaSpec(id){return formulaPracticeSpecs.find(x=>x.id===id);}
 function renderCalculator(){const root=$("formulaPracticeApp");if(!root)return;
  const cats=[...new Set(formulaCatalog.map(x=>x.category))];
  root.innerHTML='<div class="row" style="gap:10px;flex-wrap:wrap;margin:12px 0"><div class="field"><label>公式分類</label><select id="calcCategory"><option value="">全部分類</option>'+cats.map(c=>'<option>'+c+'</option>').join("")+'</select></div><div class="field"><label>選擇公式</label><select id="calcFormula"></select></div></div><div id="calcFormulaInfo" class="note"></div><div id="calcInputFields" class="row" style="align-items:flex-end;margin:14px 0"></div><div class="actions"><button class="primary" id="calcRun">計算並產生標準答案</button><button id="calcReset">清除重填</button></div><div id="calcResult"></div>';
+ root.insertAdjacentHTML("afterbegin","<div class=\"actions\"><button id=\"calcBack\">返回隨機出題與成績分析</button></div>");$("calcBack").onclick=renderFormulaTeaching;
  const cat=$("calcCategory"),sel=$("calcFormula");
  function fillSelect(){const chosen=cat.value;const items=formulaCatalog.filter(x=>!chosen||x.category===chosen);sel.innerHTML=items.map(x=>'<option value="'+x.id+'">'+x.id+'｜'+x.name+'</option>').join("");draw();}
  function draw(){const f=formulaCatalog.find(x=>x.id===sel.value),sp=getFormulaSpec(sel.value);$("calcFormulaInfo").innerHTML=f?'<b>'+f.name+'</b><p>'+f.formula+'</p><small>單位：'+f.unit+'　｜　'+f.when+'</small><p class="small muted">'+f.note+'</p>':"";
@@ -771,7 +772,7 @@ function ftMake(sp){for(let i=0;i<20;i++){try{const inputs=ftInputs(sp),result=s
 function ftOptions(answer){const a=[String(answer),"符合標準","不符合標準","符合來源定義條件","不符合來源定義條件","達報廢條件，不得使用","未達本題列示報廢條件","符合（≤10 m/min）","不符合（超過10 m/min）","符合（≥300 mm）","不符合（未達300 mm）"];return [String(answer),...([...new Set(a)].filter(x=>x!==String(answer)).sort(()=>Math.random()-.5).slice(0,3))].sort(()=>Math.random()-.5);}
 function renderFormulaTeaching(){
  const root=$("formulaPracticeApp");if(!root)return;
- root.innerHTML="<div class='exam-instruction'>每次出題都會重新抽選公式並隨機變更數值；每回合公式不重複。學生完成作答後交卷，系統自動批改、呈現計算步驟，並累積個人成績與錯題統計。</div><div class='learning-grid' id='ftSummary'></div><div class='row'><div class='field'><label>每回合題數</label><select id='ftCount'><option value='5'>5 題</option><option value='10' selected>10 題</option><option value='20'>20 題</option><option value='56'>56 題完整挑戰</option></select></div><div class='field'><label>公式分類</label><select id='ftCategory'><option value=''>全部分類</option>"+[...new Set(formulaCatalog.map(x=>x.category))].map(c=>"<option>"+escapeHTML(c)+"</option>").join("")+"</select></div></div><div class='actions'><button class='primary' id='ftStart'>系統隨機出題</button></div><div id='ftExamArea'></div><div class='panel'><h3>個人成績統計</h3><div id='ftSessions'></div></div><div class='panel'><h3>錯題分析與弱點公式</h3><div id='ftWrong'></div></div>";
+ root.innerHTML="<div class='exam-instruction'>每次出題都會重新抽選公式並隨機變更數值；每回合公式不重複。學生完成作答後交卷，系統自動批改、呈現計算步驟，並累積個人成績與錯題統計。</div><div class='learning-grid' id='ftSummary'></div><div class='row'><div class='field'><label>每回合題數</label><select id='ftCount'><option value='5'>5 題</option><option value='10' selected>10 題</option><option value='20'>20 題</option><option value='56'>56 題完整挑戰</option></select></div><div class='field'><label>公式分類</label><select id='ftCategory'><option value=''>全部分類</option>"+[...new Set(formulaCatalog.map(x=>x.category))].map(c=>"<option>"+escapeHTML(c)+"</option>").join("")+"</select></div></div><div class='actions'><button class='primary' id='ftStart'>系統隨機出題</button><button id='ftCalculator'>單題公式計算</button></div><div id='ftExamArea'></div><div class='panel'><h3>個人成績統計</h3><div id='ftSessions'></div></div><div class='panel'><h3>錯題分析與弱點公式</h3><div id='ftWrong'></div></div>";
  function stats(){
   const ss=ftRead("oshsFormulaTeachingSessions"),aa=ftRead("oshsFormulaTeachingAttempts"),n=aa.length,c=aa.filter(x=>x.correct).length;
   $("ftSummary").innerHTML=[["練習場次",ss.length],["累計答題",n],["整體正確率",n?Math.round(c/n*100)+"%":"0%"],["錯題累計",n-c]].map(x=>"<div class='learning-card'><span class='muted'>"+x[0]+"</span><strong>"+x[1]+"</strong></div>").join("");
@@ -815,7 +816,7 @@ function renderFormulaTeaching(){
    $("ftSubmit").disabled=true;stats();
   };
  }
- $("ftStart").onclick=start;stats();
+ $("ftStart").onclick=start;$("ftCalculator").onclick=renderCalculator;stats();
 }
 
 function renderFormulas(){
