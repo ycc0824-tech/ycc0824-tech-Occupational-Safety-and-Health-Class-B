@@ -203,10 +203,12 @@ const CLOUD_CONFIG=(()=>{
  }catch(e){return {...DEFAULT_CLOUD_CONFIG}}
 })();
 function learningPayload(){
- return {wrong,done,lastMock,answerHistory,mockHistory,reviewHistory,updatedAt:new Date().toISOString()};
+ return {wrong,done,lastMock,answerHistory,mockHistory,reviewHistory,formulaTeachingSessions:ftRead("oshsFormulaTeachingSessions"),formulaTeachingAttempts:ftRead("oshsFormulaTeachingAttempts"),updatedAt:new Date().toISOString()};
 }
 function applyLearningPayload(data){
  if(!data)return;
+ if(Array.isArray(data.formulaTeachingSessions))localStorage.setItem("oshsFormulaTeachingSessions",JSON.stringify(data.formulaTeachingSessions));
+ if(Array.isArray(data.formulaTeachingAttempts))localStorage.setItem("oshsFormulaTeachingAttempts",JSON.stringify(data.formulaTeachingAttempts));
  if(Array.isArray(data.wrong)){wrong=data.wrong;localStorage.setItem("oshb_wrong",JSON.stringify(wrong))}
  if(Number.isFinite(data.done)){done=data.done;localStorage.setItem("oshb_done",JSON.stringify(done))}
  for(const k of ["lastMock","answerHistory","mockHistory","reviewHistory"]){
@@ -711,7 +713,7 @@ function ftInputs(sp){
  const id=sp.id,v={};
  sp.inputs.forEach(a=>{const k=a[0],t=a[3],opts=a[4];
   if(t==="select")v[k]=opts.split(",")[ftInt(0,opts.split(",").length-1)];
-  else if(t==="pairs")v[k]=id==="F14"?"2/4;1/8":id==="F27"?"20/2;30/3":id==="F28"?"10/20;5/10":id==="F52"?"30/3;30/2.1;40/1.6":"30/12.4;30/10.1;40/8.4";
+  else if(t==="pairs")v[k]=id==="F14"?ftInt(1,3)+"/"+ftInt(3,6)+";"+ftInt(1,3)+"/"+ftInt(6,10):id==="F27"?ftInt(10,40)+"/"+ftInt(1,3)+";"+ftInt(20,60)+"/"+ftInt(2,5):id==="F28"?ftInt(5,20)+"/"+ftInt(20,50)+";"+ftInt(2,10)+"/"+ftInt(10,30):id==="F52"?ftInt(20,40)+"/"+ftRand(1,5)+";"+ftInt(20,40)+"/"+ftRand(1,5)+";"+ftInt(20,40)+"/"+ftRand(1,5):ftInt(20,40)+"/"+ftRand(5,15)+";"+ftInt(20,40)+"/"+ftRand(5,15)+";"+ftInt(20,40)+"/"+ftRand(5,15);
   else v[k]=ftRand(2,20);
  });
  const set=(k,x)=>{if(k in v)v[k]=x;};
@@ -808,7 +810,7 @@ function renderFormulaTeaching(){
     $("ftFeedback_"+i).innerHTML="<div class='feedback "+(ok?"correct":"wrong")+"'><b>"+(ok?"答對":"答錯")+"</b>"+details.map(x=>"<p>"+escapeHTML(x.label)+"：作答「"+escapeHTML(x.student)+"」；標準答案「"+escapeHTML(x.answer)+"」</p>").join("")+"<p><b>計算步驟：</b>"+escapeHTML(q.result.steps)+"</p></div>";
    });
    const score=Math.round(correctN/qs.length*100);ftSave("oshsFormulaTeachingAttempts",ftRead("oshsFormulaTeachingAttempts").concat(records));
-   const ss=ftRead("oshsFormulaTeachingSessions");ss.push({id:sid,at:new Date().toISOString(),count:qs.length,correct:correctN,score:score,category:cat||"全部公式"});ftSave("oshsFormulaTeachingSessions",ss);
+   const ss=ftRead("oshsFormulaTeachingSessions");ss.push({id:sid,at:new Date().toISOString(),count:qs.length,correct:correctN,score:score,category:cat||"全部公式"});ftSave("oshsFormulaTeachingSessions",ss);if(typeof queueCloudSave==="function")queueCloudSave();
    $("ftFinal").innerHTML="<div class='feedback "+(score>=60?"correct":"wrong")+"'><div class='result'>本回合："+score+" 分</div><p>答對 "+correctN+"／"+qs.length+" 題；正確率 "+score+"%。</p><p>錯題："+(records.filter(x=>!x.correct).map(x=>x.formula).join("、")||"無")+"</p></div>";
    $("ftSubmit").disabled=true;stats();
   };
