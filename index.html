@@ -121,7 +121,7 @@ details{border:1px solid var(--line);border-radius:10px;padding:12px;margin:9px 
  </div>
 </section>
 <section id="formulaPractice" class="tabview hidden">
- <div class="panel"><h2>術科公式互動教學與測驗</h2><p class="muted">系統隨機出題、變換數值、學生作答、自動批改、個人成績統計及錯題分析。可在本模組切換「單題公式計算」與「系統隨機測驗」。</p><div id="formulaPracticeApp"></div></div>
+ <div class="panel"><h2>術科公式互動教學與測驗</h2><p class="muted">系統隨機出題、變換數值、學生作答、自動批改、個人成績統計及錯題分析；每題均列出公式與應用情境。</p><div id="formulaPracticeApp"></div></div>
 </section>
 <section id="dashboard" class="tabview hidden">
  <div class="panel"><h2>個人學習儀表板</h2><div id="dashboardSummary" class="learning-grid"></div><h3>各科目答題正確率</h3><div id="subjectAccuracy"></div><h3 style="margin-top:18px">近期學習表現</h3><div id="recentPerformance"></div></div>
@@ -814,7 +814,7 @@ function renderFormulaTeaching(){
    const sp=getFormulaSpec(q.id),meta=formulaCatalog.find(x=>x.id===q.id);
    const given=sp.inputs.map(a=>"<div class='history-row'><span>"+escapeHTML(a[1])+"</span><b>"+escapeHTML(String(q.inputs[a[0]]))+(a[2]?" "+escapeHTML(a[2]):"")+"</b></div>").join("");
    const fields=q.result.values.map((x,j)=>{const label=sp.outputs[j]||"答案"+(j+1);return "<div class='field'><label>"+escapeHTML(label)+"</label>"+(typeof x==="string"?"<select id='ft_"+i+"_"+j+"'><option value=''>請選擇</option>"+ftOptions(x).map(o=>"<option value='"+escapeHTML(o)+"'>"+escapeHTML(o)+"</option>").join("")+"</select>":"<input type='number' step='any' id='ft_"+i+"_"+j+"' placeholder='輸入數值'>")+"</div>";}).join("");
-   return "<article class='question-card'><div class='qhead'><span>第 "+(i+1)+" 題｜"+q.id+"｜"+escapeHTML(meta?meta.category:"")+"</span><span class='pill'>"+escapeHTML(meta?meta.name:q.id)+"</span></div><p class='qtext'>依據下列條件，計算或判斷："+escapeHTML(sp.outputs.join("、"))+"</p><div class='formula-detail'><b>已知條件</b>"+given+"</div><div class='row' style='align-items:flex-end'>"+fields+"</div><div id='ftFeedback_"+i+"'></div></article>";
+   return "<article class='question-card'><div class='qhead'><span>第 "+(i+1)+" 題｜"+q.id+"｜"+escapeHTML(meta?meta.category:"")+"</span><span class='pill'>"+escapeHTML(meta?meta.name:q.id)+"</span></div><div class='formula-detail'><b>本題使用公式：</b>"+escapeHTML(meta?meta.formula:"")+"</div><p class='qtext'>依據下列條件，計算或判斷："+escapeHTML(sp.outputs.join("、"))+"</p><div class='formula-detail'><b>已知條件</b>"+given+"</div><div class='row' style='align-items:flex-end'>"+fields+"</div><div id='ftFeedback_"+i+"'></div></article>";
   }).join("");
   $("ftSubmit").onclick=()=>{
    if($("ftSubmit").disabled)return;
