@@ -770,6 +770,28 @@ function ftRead(key){try{return JSON.parse(localStorage.getItem(key)||"[]");}cat
 function ftSave(key,arr){try{localStorage.setItem(key,JSON.stringify(arr.slice(-2000)));}catch(e){}}
 function ftMake(sp){for(let i=0;i<20;i++){try{const inputs=ftInputs(sp),result=sp.run(inputs);if(result&&result.values&&result.values.length&&result.values.every(x=>typeof x==="string"||Number.isFinite(x)))return {id:sp.id,inputs:inputs,result:result,precision:sp.precision??2};}catch(e){}}throw new Error(sp.id+" 無法產生有效題目");}
 function ftOptions(answer){const a=[String(answer),"符合標準","不符合標準","符合來源定義條件","不符合來源定義條件","達報廢條件，不得使用","未達本題列示報廢條件","符合（≤10 m/min）","不符合（超過10 m/min）","符合（≥300 mm）","不符合（未達300 mm）"];return [String(answer),...([...new Set(a)].filter(x=>x!==String(answer)).sort(()=>Math.random()-.5).slice(0,3))].sort(()=>Math.random()-.5);}
+
+function initFormulaEngineeringCalculator(){
+ const d=$("ftCalcDisplay"),k=$("ftCalcKeys");if(!d||!k)return;let deg=true;
+ const keys=["7","8","9","/","sqrt(","4","5","6","*","^","1","2","3","-","(","0",".",")","+","pi","sin(","cos(","tan(","log(","ln(","exp(","abs(","e","%"];
+ k.innerHTML=keys.map(x=>"<button type='button' data-key='"+x+"' style='min-width:54px;margin:3px'>"+x+"</button>").join("");
+ k.onclick=e=>{const b=e.target.closest("[data-key]");if(b)d.value+=b.dataset.key;};
+ $("ftCalcDeg").onclick=()=>{deg=!deg;$("ftCalcDeg").textContent=deg?"角度 DEG":"弧度 RAD";};
+ $("ftCalcClear").onclick=()=>{d.value="";$("ftCalcResult").textContent="";};
+ $("ftCalcDelete").onclick=()=>{d.value=d.value.slice(0,-1);};
+ $("ftCalcEquals").onclick=()=>{try{
+  let x=d.value.replace(/×/g,"*").replace(/÷/g,"/").replace(/π/g,"pi");
+  if(!/^[0-9a-zA-Z_+\-*/().,%^\s]+$/.test(x))throw new Error("含有不支援的字元");
+  const names=x.match(/[a-zA-Z_]+/g)||[],allowed=["sqrt","sin","cos","tan","log","ln","exp","abs","pi","e"];
+  if(names.some(n=>!allowed.includes(n)))throw new Error("含有不支援的函數或變數");
+  x=x.replace(/\^/g,"**").replace(/\bpi\b/g,"Math.PI").replace(/\be\b/g,"Math.E");
+  ["sqrt","log","ln","exp","abs"].forEach(n=>{const fn=n==="sqrt"?"sqrt":n==="log"?"log10":n; x=x.replace(new RegExp("\\b"+n+"\\(","g"),"Math."+fn+"(");});
+  ["sin","cos","tan"].forEach(n=>{x=x.replace(new RegExp("\\b"+n+"\\(([^()]*)\\)","g"),(_,v)=>"Math."+n+"("+(deg?"("+v+")*Math.PI/180":v)+")");});
+  const val=Function('"use strict";return ('+x+')')();if(!Number.isFinite(val))throw new Error("結果無效，請檢查除數或函數範圍");
+  $("ftCalcResult").textContent="計算結果："+val+"（四捨五入至小數點後4位："+Number(val.toFixed(4))+"）";
+ }catch(e){$("ftCalcResult").textContent="計算錯誤："+e.message;}};
+}
+
 function renderFormulaTeaching(){
  const root=$("formulaPracticeApp");if(!root)return;
  root.innerHTML="<div class='exam-instruction'>每次出題都會重新抽選公式並隨機變更數值；每回合公式不重複。學生完成作答後交卷，系統自動批改、呈現計算步驟，並累積個人成績與錯題統計。</div><div class='learning-grid' id='ftSummary'></div><div class='row'><div class='field'><label>每回合題數</label><select id='ftCount'><option value='5'>5 題</option><option value='10' selected>10 題</option><option value='20'>20 題</option><option value='56'>56 題完整挑戰</option></select></div><div class='field'><label>公式分類</label><select id='ftCategory'><option value=''>全部分類</option>"+[...new Set(formulaCatalog.map(x=>x.category))].map(c=>"<option>"+escapeHTML(c)+"</option>").join("")+"</select></div></div><div class='actions'><button class='primary' id='ftStart'>開始練習</button><button id='ftCalcToggle'>開啟工程計算機</button></div><div id='ftCalculatorPanel' class='panel hidden'><h3>工程計算機</h3><p class='small muted'>支援四則運算、次方、括號、平方根、三角函數、常用對數、自然對數及 π、e；三角函數預設角度。</p><input id='ftCalcDisplay' placeholder='例如：sqrt(25)+sin(30) 或 3.5*1200/450'><div id='ftCalcKeys' class='actions'></div><div class='actions'><button id='ftCalcDeg' class='primary'>角度 DEG</button><button id='ftCalcClear'>清除</button><button id='ftCalcDelete'>退格</button><button id='ftCalcEquals' class='primary'>計算</button></div><div id='ftCalcResult' class='note'></div></div><div id='ftExamArea'></div><div class='panel'><h3>個人成績統計</h3><div id='ftSessions'></div></div><div class='panel'><h3>錯題分析與弱點公式</h3><div id='ftWrong'></div></div>";
