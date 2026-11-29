@@ -815,13 +815,15 @@ function evaluateEngineeringExpression(source,degreeMode){
   if(t==="("){const v=expression();if(take()!==")")throw new Error("括號未配對");return v;}
   if(/^(?:\d|\.)/.test(t))return Number(t);
   const name=t.toLowerCase();if(name==="pi")return Math.PI;if(name==="e")return Math.E;
-  const funcs=["sqrt","sin","cos","tan","asin","acos","atan","log","ln","abs","exp"];
+  const funcs=["sqrt","cbrt","sin","cos","tan","asin","acos","atan","log","ln","abs","exp"];
   if(funcs.includes(name)){
    let v;if(peek()==="("){take();v=expression();if(take()!==")")throw new Error("函數括號未配對");}else v=primary();
    if(name==="sqrt")return Math.sqrt(v);
+   if(name==="cbrt")return Math.cbrt(v);
    if(name==="sin")return Math.sin(degreeMode?v*Math.PI/180:v);
    if(name==="cos")return Math.cos(degreeMode?v*Math.PI/180:v);
-   if(name==="tan")return Math.tan(degreeMode?v*Math.PI/180:v);\n   if(name==="asin")return degreeMode?Math.asin(v)*180/Math.PI:Math.asin(v);\n   if(name==="acos")return degreeMode?Math.acos(v)*180/Math.PI:Math.acos(v);\n   if(name==="atan")return degreeMode?Math.atan(v)*180/Math.PI:Math.atan(v);
+   if(name==="tan")return Math.tan(degreeMode?v*Math.PI/180:v);
+   if(name==="asin")return degreeMode?Math.asin(v)*180/Math.PI:Math.asin(v);\n   if(name==="acos")return degreeMode?Math.acos(v)*180/Math.PI:Math.acos(v);\n   if(name==="atan")return degreeMode?Math.atan(v)*180/Math.PI:Math.atan(v);
    if(name==="log")return Math.log10(v);
    if(name==="ln")return Math.log(v);
    if(name==="abs")return Math.abs(v);
@@ -847,9 +849,13 @@ function initGlobalEngineeringCalculator(){
   [["ln","ln("],["+/−","SIGN"],["0","0"],[".","."],["=","EQUALS"]]
  ];
  const renderKeys=()=>{
+  const secondLabels={
+   "x²":["x³","^3"],"1/x":["x⁻¹","^(-1)"],"√x":["∛x","cbrt("],
+   "10ˣ":["eˣ","exp("],"log":["10ˣ","10^("],"ln":["eˣ","exp("]
+  };
   keys.innerHTML=keyRows.map(row=>"<div style='display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;width:100%'>"+row.map(([label,value])=>{
    let shown=label,insert=value;
-   if(secondMode&&["sin","cos","tan"].includes(label)){shown=label+"⁻¹";insert="a"+label+"(";}
+   if(secondMode&&secondLabels[label]){shown=secondLabels[label][0];insert=secondLabels[label][1];}
    return "<button type='button' data-calc-value='"+insert+"' style='min-width:0;height:34px;padding:2px 1px;font-size:13px;line-height:1.1'>"+shown+"</button>";
   }).join("")+"</div>").join("");
  };
