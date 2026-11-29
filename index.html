@@ -44,6 +44,7 @@ details{border:1px solid var(--line);border-radius:10px;padding:12px;margin:9px 
 .learning-card{background:#142239;border:1px solid var(--line);border-radius:12px;padding:14px}
 .learning-card strong{display:block;font-size:24px;margin-top:6px;color:var(--cyan)}
 .formula-detail{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;background:#101b2e}
+.symbol-table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:13px;line-height:1.6}.symbol-table th,.symbol-table td{border:1px solid var(--line);padding:9px;text-align:left;vertical-align:top}.symbol-table th{background:#1a2b45;color:#bdeefa;white-space:nowrap}.symbol-table td:first-child{min-width:120px;color:#9bddec}.symbol-table td:nth-child(3){white-space:nowrap}
 .formula-detail summary{font-weight:800;cursor:pointer;color:#bdeefa}
 .formula-detail h4{margin:12px 0 5px;color:#9bddec}
 .formula-detail p{margin:5px 0;line-height:1.7}
@@ -943,6 +944,24 @@ function initGlobalEngineeringCalculator(){
   clampPanel(rect.left,rect.top);
  });
 }
+
+/* 56項公式代號對照：依公式本身及各題輸入欄位逐項標示 */
+const formulaSymbolOverrides={
+F01:["失能傷害人次數 N","總經歷工時 H"],F02:["總損失日數 D","總經歷工時 H"],F03:["失能傷害頻率 FR","失能傷害嚴重率 SR"],F04:["總損失日數 D","失能傷害總次數 N"],F05:["年間職業死亡人數 D","平均勞工人數 P"],F06:["傷害與疾病總人次 N","總經歷工時 H"],F07:["勞工人數 P","工作日數 D","每日工時 H","總加班工時 OT","請假／曠職工時 LV"],F08:["體重 W","身高 H"],F09:["發病前1個月加班時數 h₁","發病前2～6個月任一期間月平均加班時數 h₂₋₆"],F10:["自然溼球溫度 Tnwb","黑球溫度 Tg"],F11:["溼球溫度 Tw","黑球溫度 Tg","乾球溫度 Td"],F12:["頭部溫度 T頭","腹部溫度 T腹","腳踝溫度 T踝"],F13:["音壓級 L"],F14:["各時段實際暴露時間 tᵢ／容許暴露時間 Tᵢ"],F15:["噪音總暴露劑量 D"],F16:["噪音總暴露劑量 D","實際暴露工時 t"],F17:["聲源功率 W","基準聲功率 W₀"],F18:["音功率級 LW","聲源至測點距離 r"],F19:["電容 C","帶電電位 V"],F20:["實際上浮速率 Vup"],F21:["ppm濃度 C(ppm)","物質分子量 M"],F22:["質量濃度 C(mg/m³)","物質分子量 M"],F23:["採樣流率 Vs","採樣時間 t"],F24:["採樣流率 Vs","採樣時間 t"],F25:["採樣捕集重量 W","採樣總體積 V"],F26:["狀態1體積 V₁","狀態1壓力 P₁","狀態2壓力 P₂","狀態1絕對溫度 T₁","狀態2絕對溫度 T₂"],F27:["各時段濃度 Cᵢ／暴露時間 tᵢ"],F28:["各物質實際濃度 Cᵢ／對應容許濃度 PELᵢ"],F29:["八小時日時量平均容許濃度 PEL-TWA"],F30:["實際暴露濃度 C","法定容許濃度 PEL"],F31:["每日工作時數 h","原始容許濃度 PEL-TWA"],F32:["作業場所長度 L","作業場所寬度 W","作業場所高度 H"],F33:["勞工人數 n","每人每分鐘新鮮空氣標準 q"],F34:["換氣風量 Q","作業場所氣積 V"],F35:["初始濃度 C₀","換氣次數 N","經過時間 t"],F36:["二氧化碳產生率 G","室內目標濃度 Cs","室外背景濃度 C₀"],F37:["溶劑蒸發消耗率 W","容許濃度 Cppm","物質分子量 M"],F38:["溶劑蒸發量 W","安全係數 K","爆炸下限 LEL","物質分子量 M"],F39:["開口／導管截面積 A","控制風速 V"],F40:["離合器嚙合處數 N","曲柄每分鐘轉數 n"],F41:["手離開按鈕至急停作動時間 Tl","快速停止時間 Ts"],F42:["雙手操作按鈕外側間距 d"],F43:["吊升荷重 Q","吊具重量 W"],F44:["起重機額定荷重 Q"],F45:["過捲預防裝置類型","實際距離 d"],F46:["鋼索斷裂荷重 F破","所受最大荷重 Fmax"],F47:["一撚間斷線比例","直徑磨損比例","是否有斷股、扭結、顯著變形或腐蝕"],F48:["吊鏈延伸率","斷面直徑減少率","是否有龜裂、顯著變形或腐蝕"],F49:["爆炸上限 UEL","爆炸下限 LEL"],F50:["碳原子數 m","氫原子數 n"],F51:["理論燃燒化學計量濃度 Cst"],F52:["各組分體積百分比 Vᵢ／各組分爆炸下限 LELᵢ"],F53:["各組分體積百分比 Vᵢ／各組分爆炸上限 UELᵢ"],F54:["壓力 P","溫度 T","該氣體於條件下是否具有可燃性"],F55:["乙炔熔接裝置工作表壓力 Pg"],F56:["發光強度 I","入射角 θ","光源至受照面距離 d"]
+};
+function formulaSymbolGuideHTML(id){
+ const sp=getFormulaSpec(id),symbols=formulaSymbolOverrides[id]||[];
+ if(!sp)return "<p class='muted'>此項為判定標準，請依題目所列條件逐項比對。</p>";
+ const rows=sp.inputs.map((a,i)=>{
+  const label=a[1]||"題目條件",unit=a[2]||"無單位",symbol=symbols[i]||"依公式輸入欄位辨識";
+  const isPair=a[3]==="pairs";
+  const clue=isPair?"題目每一組數值依序輸入；斜線前為第一個量，斜線後為第二個量，各組以分號分隔。":(a[3]==="select"?"依題目敘述選擇符合的條件。":"題目出現「"+label+"」或相同意義的數值時，填入此欄。");
+  return "<tr><td><b>"+escapeHTML(symbol)+"</b></td><td>"+escapeHTML(label)+"</td><td>"+escapeHTML(unit)+"</td><td>"+escapeHTML(clue)+"</td></tr>";
+ }).join("");
+ const output=(sp.outputs||[]).map(x=>"<li>"+escapeHTML(x)+"：本公式要求求出的結果。</li>").join("");
+ return "<h4>公式代號與題目數值對照</h4><p class='small muted'>先看代號，再看完整名稱與單位；題目提供的相同物理量或條件，代入同一列所列的公式位置。</p><div style='overflow-x:auto'><table class='symbol-table'><thead><tr><th>公式代號</th><th>完整名稱／代表意義</th><th>單位</th><th>題目數值如何辨識與代入</th></tr></thead><tbody>"+rows+"</tbody></table></div><h4>本題要求求出的結果</h4><ul>"+output+"</ul>";
+}
+
 function renderFormulaTeaching(){
  const root=$("formulaPracticeApp");if(!root)return;
  root.innerHTML="<div class='exam-instruction'>每次出題都會重新抽選公式並隨機變更數值；每回合公式不重複。學生完成作答後交卷，系統自動批改、呈現計算步驟，並累積個人成績與錯題統計。</div><div class='learning-grid' id='ftSummary'></div><div class='row'><div class='field'><label>每回合題數</label><select id='ftCount'><option value='5'>5 題</option><option value='10' selected>10 題</option><option value='20'>20 題</option><option value='56'>56 題完整挑戰</option></select></div><div class='field'><label>公式分類</label><select id='ftCategory'><option value=''>全部分類</option>"+[...new Set(formulaCatalog.map(x=>x.category))].map(c=>"<option>"+escapeHTML(c)+"</option>").join("")+"</select></div></div><div class='actions'><button class='primary' id='ftStart'>開始練習</button></div><div id='ftExamArea'></div><div class='panel'><h3>個人成績統計</h3><div id='ftSessions'></div></div><div class='panel'><h3>錯題分析與弱點公式</h3><div id='ftWrong'></div></div>";
@@ -1005,7 +1024,7 @@ function renderFormulas(){
  const draw=()=>{
   const q=($("formulaSearch").value||"").trim().toLowerCase(),cat=$("formulaCategory").value;
   const data=formulaCatalog.filter(x=>(!cat||x.category===cat)&&(!q||[x.name,x.formula,x.unit,x.when,x.steps,x.example,x.note].join(" ").toLowerCase().includes(q)));
-  $("formulaCards").innerHTML=data.length?data.map(x=>`<details class="formula-detail"><summary><span class="small muted">${escapeHTML(x.category)}</span><br>${escapeHTML(x.name)}</summary><p><b>公式／判定標準：</b>${escapeHTML(x.formula)}</p><p><b>結果單位：</b>${escapeHTML(x.unit)}</p><h4>應用時機</h4><p>${escapeHTML(x.when)}</p><h4>計算步驟</h4><p>${escapeHTML(x.steps)}</p><h4>題型應用說明</h4><p>${escapeHTML(x.example)}</p><h4>單位、取位與注意事項</h4><p>${escapeHTML(x.note)}</p></details>`).join(""):"<p class='muted'>沒有符合條件的公式。</p>";
+  $("formulaCards").innerHTML=data.length?data.map(x=>`<details class="formula-detail"><summary><span class="small muted">${escapeHTML(x.category)}</span><br>${escapeHTML(x.name)}</summary><p><b>公式／判定標準：</b>${escapeHTML(x.formula)}</p><p><b>結果單位：</b>${escapeHTML(x.unit)}</p>${formulaSymbolGuideHTML(x.id)}<h4>應用時機</h4><p>${escapeHTML(x.when)}</p><h4>計算步驟</h4><p>${escapeHTML(x.steps)}</p><h4>題型應用說明</h4><p>${escapeHTML(x.example)}</p><h4>單位、取位與注意事項</h4><p>${escapeHTML(x.note)}</p></details>`).join(""):"<p class='muted'>沒有符合條件的公式。</p>";
  };
  $("formulaSearch").addEventListener("input",draw);$("formulaCategory").addEventListener("change",draw);draw();
 }
